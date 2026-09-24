@@ -8,23 +8,24 @@ import os
 
 def generate_launch_description():
 
-
     bringup_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             os.path.join(
                 get_package_share_directory('luci_basic_bringup'),
                 'launch',
-                'luci_bringup.launch.py'
+                'luci_bringup.launch.py',
             )
         )
     )
     teleop_node = Node(
-                        package='luci_basic_teleop',
-                        executable='keyboard_teleop_node',
-                        name='keyboard_teleop_node',
-                        )
+        package='luci_basic_teleop',
+        executable='keyboard_teleop_node',
+        name='keyboard_teleop_node',
+    )
 
-    return LaunchDescription([
-        bringup_launch,
-        teleop_node,
-    ])
+    return LaunchDescription(
+        [
+            bringup_launch,
+            teleop_node,
+        ]
+    )

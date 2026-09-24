@@ -4,6 +4,7 @@ import fcntl
 import os
 import sys
 
+
 def read_single_keypress():
     """Waits for a single keypress on stdin.
 
@@ -12,8 +13,8 @@ def read_single_keypress():
     then read the single keystroke then revert stdin back after reading the
     keystroke.
 
-    Returns a tuple of characters of the key that was pressed - on Linux, 
-    pressing keys like up arrow results in a sequence of characters. Returns 
+    Returns a tuple of characters of the key that was pressed - on Linux,
+    pressing keys like up arrow results in a sequence of characters. Returns
     ('\x03',) on KeyboardInterrupt which can happen when a signal gets
     handled.
 
@@ -25,17 +26,23 @@ def read_single_keypress():
     # make raw - the way to do this comes from the termios(3) man page.
     attrs = list(attrs_save)  # copy the stored version to update
     # iflag
-    attrs[0] &= ~(termios.IGNBRK | termios.BRKINT | termios.PARMRK
-                  | termios.ISTRIP | termios.INLCR | termios. IGNCR
-                  | termios.ICRNL | termios.IXON)
+    attrs[0] &= ~(
+        termios.IGNBRK
+        | termios.BRKINT
+        | termios.PARMRK
+        | termios.ISTRIP
+        | termios.INLCR
+        | termios.IGNCR
+        | termios.ICRNL
+        | termios.IXON
+    )
     # oflag
     attrs[1] &= ~termios.OPOST
     # cflag
-    attrs[2] &= ~(termios.CSIZE | termios. PARENB)
+    attrs[2] &= ~(termios.CSIZE | termios.PARENB)
     attrs[2] |= termios.CS8
     # lflag
-    attrs[3] &= ~(termios.ECHONL | termios.ECHO | termios.ICANON
-                  | termios.ISIG | termios.IEXTEN)
+    attrs[3] &= ~(termios.ECHONL | termios.ECHO | termios.ICANON | termios.ISIG | termios.IEXTEN)
     termios.tcsetattr(fd, termios.TCSANOW, attrs)
     # turn off non-blocking
     fcntl.fcntl(fd, fcntl.F_SETFL, flags_save & ~os.O_NONBLOCK)

@@ -20,7 +20,7 @@ CTRL_c_KEY_STRING = r"('\x03',)"
 q_KEY_STRING = r"('q',)"
 
 # NOTE:
-# Joystick Zones and Input Sources 
+# Joystick Zones and Input Sources
 # should match with what is
 # defined in the gRPC proto file:
 
@@ -59,7 +59,6 @@ def key_timer_handler(signum, frame):
 
 
 class KeyboardPublisher(Node):
-
     def __init__(self):
         super().__init__('keyboard_control_node')
         self.publisher_ = self.create_publisher(LuciJoystick, 'luci/remote_joystick', 10)
@@ -68,7 +67,7 @@ class KeyboardPublisher(Node):
         while not self.set_auto_input_client.wait_for_service(timeout_sec=1.0):
             self.get_logger().info('Waiting for /luci/set_auto_remote_input service...')
 
-        self.set_auto_service() #enable auto remote input
+        self.set_auto_service()  # enable auto remote input
         timer_period = 0.05  # Rate at which to send joystick commands in seconds
         self.timer = self.create_timer(timer_period, self.timer_callback)
 
@@ -112,7 +111,11 @@ class KeyboardPublisher(Node):
             msg.left_right = 0
             msg.joystick_zone = JS_ORIGIN
             self.publisher_.publish(msg)
-            self.get_logger().info('dir: {} js_zone:{}| Publishing: {} {}'.format(dir_char, msg.joystick_zone, msg.forward_back, msg.left_right))
+            self.get_logger().info(
+                'dir: {} js_zone:{}| Publishing: {} {}'.format(
+                    dir_char, msg.joystick_zone, msg.forward_back, msg.left_right
+                )
+            )
             return
 
         finally:
@@ -129,7 +132,7 @@ class KeyboardPublisher(Node):
             msg.joystick_zone = JS_ORIGIN
             self.publisher_.publish(msg)
             self.rm_auto_service()
-            sys.exit("\n keyboard control ended")
+            sys.exit('\n keyboard control ended')
 
         # UP -> Forward
         elif UP_KEY_STRING in keyboard_data:
@@ -169,7 +172,12 @@ class KeyboardPublisher(Node):
 
         # Publish joystick commands
         self.publisher_.publish(msg)
-        self.get_logger().info('dir: {} js_zone:{}| Publishing: {} {}'.format(dir_char, msg.joystick_zone, msg.forward_back, msg.left_right))
+        self.get_logger().info(
+            'dir: {} js_zone:{}| Publishing: {} {}'.format(
+                dir_char, msg.joystick_zone, msg.forward_back, msg.left_right
+            )
+        )
+
 
 def main(args=None):
     rclpy.init(args=args)

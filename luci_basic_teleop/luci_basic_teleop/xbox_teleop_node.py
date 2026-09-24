@@ -20,14 +20,10 @@ class XboxPublisher(Node):
     def __init__(self):
         super().__init__('xbox_teleop_node')
 
-        self.joy_subscriber = self.create_subscription(
-            Joy,
-            '/joy',
-            self.joy_callback,
-            10)
+        self.joy_subscriber = self.create_subscription(Joy, '/joy', self.joy_callback, 10)
 
         self.xbox_publisher = self.create_publisher(LuciJoystick, '/xbox', 10)
-        self.get_logger().info("Xbox Teleop Node Started")
+        self.get_logger().info('Xbox Teleop Node Started')
 
     def joy_callback(self, joy_msg: Joy):
         msg = LuciJoystick()

@@ -8,30 +8,20 @@ import os
 
 def generate_launch_description():
 
-
     bringup_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             os.path.join(
                 get_package_share_directory('luci_basic_bringup'),
                 'launch',
-                'luci_bringup.launch.py'
+                'luci_bringup.launch.py',
             )
         )
     )
     teleop_node = Node(
-                        package='luci_basic_teleop',
-                        executable='xbox_teleop_node',
-                        name='xbox_teleop_node',
-                        )
-    joy_node = Node(
-                    package='joy',
-                    executable='joy_node',
-                    name='joy_node',
-                    output='screen'
-                    )
+        package='luci_basic_teleop',
+        executable='xbox_teleop_node',
+        name='xbox_teleop_node',
+    )
+    joy_node = Node(package='joy', executable='joy_node', name='joy_node', output='screen')
 
-    return LaunchDescription([
-        bringup_launch,
-        teleop_node,
-        joy_node
-    ])
+    return LaunchDescription([bringup_launch, teleop_node, joy_node])
