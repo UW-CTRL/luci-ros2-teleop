@@ -31,6 +31,8 @@ Reads Linux gamepad events on `/joy` and converts stick deflections into scaled 
 
 ## Driving through `/cmd_vel` from another computer
 
+> This branch, `ams-remote-control`, is built off `kaz-dev` (commit 9a82752) and adds what this section describes.
+
 Two nodes drive the chair through the stack's `/cmd_vel` path (`luci_central_controller`, `AUTONAV`), so they can run on any computer on the ROS network and are covered by the controller's `/cmd_vel` timeout. Both think in **joystick percent**, which is what LUCI is driven with: the speed a percentage gives depends on the chair and its speed setting. `/cmd_vel` itself is in m/s and rad/s, so at start-up they ask the controller for the values it takes to be 100 % (`controller_scale.py`) instead of assuming them.
 
 ### Gamepad (`xbox_cmd_vel_node.py`)
