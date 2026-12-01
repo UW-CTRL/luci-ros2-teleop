@@ -24,6 +24,7 @@ setup(
         'console_scripts': [
             'keyboard_teleop_node = luci_basic_teleop.keyboard_teleop_node:main',
             'xbox_teleop_node = luci_basic_teleop.xbox_teleop_node:main',
+            'xbox_cmd_vel_node = luci_basic_teleop.xbox_cmd_vel_node:main',
             'luci_override_node = luci_basic_teleop.luci_override_node:main',
         ],
     },
