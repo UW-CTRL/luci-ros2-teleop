@@ -3,7 +3,16 @@
 #   Xbox controller or keyboard -> node on this PC (luci-ros2-teleop, branch kaz-dev)
 #        -> /cmd_vel over the Wi-Fi -> luci_central_controller on the Orin -> LUCI -> chair
 #
-# Usage: remote_control.sh [--keyboard] [--luci-safety] [forward %] [turn %] [backward %]
+# Usage: remote_control.sh [--keyboard] [--luci-safety] [--no-foxglove]
+#                          [forward %] [turn %] [backward %]
+#
+# Foxglove opens alongside (--no-foxglove to skip), showing the room as the mocap gives it:
+# the cage from the mocap cameras, the keep-in area, the chair's footprint and the other
+# tracked bodies (/ams/mocap/scene), to compare with the real room while driving. With the
+# Foxglove desktop app installed it is opened on the Orin's bridge; otherwise the web app
+# is opened in the browser through an SSH tunnel to this PC's port 8765 (the web app may
+# only connect to localhost). The first time, sign in and import the layout
+# scripts/foxglove_room_layout.json (Layouts > Import from file).
 #
 # Xbox controller (the default; plugged into this PC):
 #   left stick   up/down drives forward/backward, left/right turns; how far it is pushed
@@ -38,6 +47,9 @@
 
 SAFETY=false
 INPUT=xbox
+FOXGLOVE=true
+ORIN=ctrl@192.168.1.57   # the chair's computer, for the Foxglove tunnel
+BRIDGE_PORT=8765
 ARGS=()
 for arg in "$@"; do
   case $arg in
@@ -45,6 +57,7 @@ for arg in "$@"; do
     --no-luci-safety) SAFETY=false ;;
     --keyboard) INPUT=keyboard ;;
     --xbox) INPUT=xbox ;;
+    --no-foxglove) FOXGLOVE=false ;;
     *) ARGS+=("$arg") ;;
   esac
 done
@@ -100,6 +113,7 @@ luci_safety() {  # luci_safety true|false: sets it on the controller, 0 if it to
 }
 restore() {
   if [[ -n ${JOY_PID:-} ]]; then kill "$JOY_PID" 2> /dev/null || true; fi
+  if [[ -n ${TUNNEL_PID:-} ]]; then kill "$TUNNEL_PID" 2> /dev/null || true; fi
   if [[ -n ${DELAY:-} ]]; then
     xset r rate "$DELAY" "${RATE:-33}" || true
     echo "Key repeat back to $DELAY ms."
@@ -136,6 +150,31 @@ if [[ $SAFETY == false ]]; then
   echo "own joystick does not work while you drive. Stop with the controls or the e-stop."
 else
   echo "LUCI safety scaling is ON for this session (it can stop the chair on this floor)."
+fi
+
+if [[ $FOXGLOVE == true ]]; then
+  host=${ORIN#*@}
+  if command -v foxglove-studio > /dev/null; then
+    foxglove-studio "foxglove://open?ds=foxglove-websocket&ds.url=ws://$host:$BRIDGE_PORT" \
+      > /dev/null 2>&1 &
+    echo "Foxglove: desktop app opened on ws://$host:$BRIDGE_PORT."
+  else
+    if ! (exec 3<> "/dev/tcp/localhost/$BRIDGE_PORT") 2> /dev/null; then
+      ssh -N -o ExitOnForwardFailure=yes -o BatchMode=yes \
+        -L "$BRIDGE_PORT:localhost:$BRIDGE_PORT" "$ORIN" > /dev/null 2>&1 &
+      TUNNEL_PID=$!
+      sleep 2
+    fi
+    if (exec 3<> "/dev/tcp/localhost/$BRIDGE_PORT") 2> /dev/null; then
+      url="https://app.foxglove.dev/~/view?ds=foxglove-websocket&ds.url=ws%3A%2F%2Flocalhost%3A$BRIDGE_PORT"
+      if [[ -z ${REMOTE_CONTROL_NO_BROWSER:-} ]]; then xdg-open "$url" > /dev/null 2>&1 & fi
+      echo "Foxglove: web app on ws://localhost:$BRIDGE_PORT (tunnel to the Orin)."
+      echo "  3D panel, fixed frame 'mocap', topic /ams/mocap/scene; or import the layout"
+      echo "  $(dirname "$(readlink -f "$0")")/foxglove_room_layout.json"
+    else
+      echo "Foxglove: could not reach the bridge on the Orin; carrying on without it."
+    fi
+  fi
 fi
 
 # invert_turn: on this chair a positive angular.z turns right, so flip it for left = left

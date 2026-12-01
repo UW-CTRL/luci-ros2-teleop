@@ -1,0 +1,269 @@
+{
+  "configById": {
+    "3D!room": {
+      "followTf": "mocap",
+      "followMode": "follow-none",
+      "scene": {
+        "transforms": {
+          "showLabel": false,
+          "axisScale": 0,
+          "lineWidth": 0,
+          "editable": false
+        },
+        "labelScaleFactor": 1
+      },
+      "cameraState": {
+        "perspective": false,
+        "distance": 14,
+        "phi": 0,
+        "thetaOffset": 0,
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "targetOffset": [
+          0,
+          0,
+          0
+        ],
+        "targetOrientation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "fovy": 45,
+        "near": 0.5,
+        "far": 5000
+      },
+      "topics": {
+        "/ams/mocap/pose": {
+          "visible": false
+        },
+        "/ams/mocap/base_pose": {
+          "visible": false
+        },
+        "/mocap_cameras": {
+          "visible": false
+        },
+        "/ams/mocap/scene": {
+          "visible": true
+        },
+        "/luci/camera_points": {
+          "visible": false
+        },
+        "/luci/collision_points": {
+          "visible": false
+        },
+        "/luci/dropoff_points": {
+          "visible": false
+        },
+        "/luci/ultrasonic_points": {
+          "visible": false
+        },
+        "/luci/radar_points": {
+          "visible": false
+        },
+        "/zed/zed_node/point_cloud/cloud_registered": {
+          "visible": false
+        },
+        "/viz/room": {
+          "visible": false
+        },
+        "/viz/robots": {
+          "visible": false
+        },
+        "/viz/plan": {
+          "visible": false
+        },
+        "/viz/text": {
+          "visible": false
+        }
+      },
+      "layers": {
+        "grid": {
+          "layerId": "foxglove.Grid",
+          "visible": true,
+          "size": 12,
+          "divisions": 12,
+          "frameId": "mocap",
+          "color": "#44444466",
+          "lineWidth": 0.5
+        }
+      },
+      "transforms": {}
+    },
+    "Plot!command": {
+      "title": "Command chain: /cmd_vel, joystick sent, joystick the chair reports [%]",
+      "paths": [
+        {
+          "value": "/cmd_vel.linear.x",
+          "enabled": true,
+          "timestampMethod": "receiveTime",
+          "label": "cmd_vel linear (m/s, 0.5 = 100 %)"
+        },
+        {
+          "value": "/luci/remote_joystick.forward_back",
+          "enabled": true,
+          "timestampMethod": "receiveTime",
+          "label": "sent forward_back"
+        },
+        {
+          "value": "/luci/joystick_scaling.forward_back",
+          "enabled": true,
+          "timestampMethod": "receiveTime",
+          "label": "chair reports forward_back"
+        },
+        {
+          "value": "/luci/remote_joystick.left_right",
+          "enabled": true,
+          "timestampMethod": "receiveTime",
+          "label": "sent left_right"
+        },
+        {
+          "value": "/luci/joystick_scaling.left_right",
+          "enabled": true,
+          "timestampMethod": "receiveTime",
+          "label": "chair reports left_right"
+        }
+      ],
+      "followingViewWidth": 15,
+      "showLegend": true,
+      "legendDisplay": "floating",
+      "xAxisVal": "timestamp"
+    },
+    "Plot!motion": {
+      "title": "Speeds: chair, what the run asks of it, virtual Spot",
+      "paths": [
+        {
+          "value": "/ams/mocap/odom.twist.twist.linear.x",
+          "enabled": true,
+          "timestampMethod": "receiveTime",
+          "label": "chair speed (m/s)"
+        },
+        {
+          "value": "/wheelchair/cmd_run.linear.x",
+          "enabled": true,
+          "timestampMethod": "receiveTime",
+          "label": "chair speed asked for by the run (m/s)"
+        },
+        {
+          "value": "/sim/spot/state.data[3]",
+          "enabled": true,
+          "timestampMethod": "receiveTime",
+          "label": "virtual Spot speed (m/s)"
+        }
+      ],
+      "followingViewWidth": 15,
+      "showLegend": true,
+      "legendDisplay": "floating",
+      "xAxisVal": "timestamp"
+    },
+    "RawMessages!status": {
+      "topicPath": "/experiment/status.data",
+      "diffEnabled": false,
+      "expansion": "all"
+    },
+    "StateTransitions!luci": {
+      "paths": [
+        {
+          "value": "/ams/mocap/experiment_state.data",
+          "timestampMethod": "receiveTime",
+          "label": "experiment"
+        },
+        {
+          "value": "/luci/state_machine.data",
+          "timestampMethod": "receiveTime",
+          "label": "LUCI"
+        }
+      ],
+      "isSynced": true
+    },
+    "Indicator!experiment": {
+      "path": "/ams/mocap/experiment_state.data",
+      "style": "background",
+      "fallbackColor": "#555555",
+      "fallbackLabel": "no status",
+      "rules": [
+        {
+          "operator": "=",
+          "rawValue": "IDLE",
+          "color": "#8a8a8a",
+          "label": "IDLE"
+        },
+        {
+          "operator": "=",
+          "rawValue": "STARTING",
+          "color": "#e6b800",
+          "label": "STARTING"
+        },
+        {
+          "operator": "=",
+          "rawValue": "WAITING",
+          "color": "#e6b800",
+          "label": "WAITING"
+        },
+        {
+          "operator": "=",
+          "rawValue": "RESETTING",
+          "color": "#f08c1a",
+          "label": "RESETTING"
+        },
+        {
+          "operator": "=",
+          "rawValue": "READY",
+          "color": "#3aa8e6",
+          "label": "READY"
+        },
+        {
+          "operator": "=",
+          "rawValue": "RUNNING",
+          "color": "#2fb84f",
+          "label": "RUNNING"
+        },
+        {
+          "operator": "=",
+          "rawValue": "FINISHED",
+          "color": "#5b6ee1",
+          "label": "FINISHED"
+        },
+        {
+          "operator": "=",
+          "rawValue": "ABORTED",
+          "color": "#e0402f",
+          "label": "ABORTED"
+        }
+      ]
+    }
+  },
+  "globalVariables": {},
+  "userNodes": {},
+  "playbackConfig": {
+    "speed": 1
+  },
+  "layout": {
+    "direction": "row",
+    "splitPercentage": 45,
+    "first": {
+      "direction": "column",
+      "splitPercentage": 12,
+      "first": "Indicator!experiment",
+      "second": {
+        "direction": "column",
+        "splitPercentage": 78,
+        "first": "3D!room",
+        "second": {
+          "direction": "row",
+          "first": "RawMessages!status",
+          "second": "StateTransitions!luci"
+        }
+      }
+    },
+    "second": {
+      "direction": "column",
+      "first": "Plot!command",
+      "second": "Plot!motion"
+    }
+  }
+}
